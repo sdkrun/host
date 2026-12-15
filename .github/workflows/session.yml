@@ -1,5 +1,5 @@
 name: hosted-session
-# A disposable sdk.run simulator sandbox on a free GitHub macOS runner:
+# A disposable sdk.run simulator sandbox on an Offstage Cloud macOS runner:
 # boots a simulator, runs the sdk.run host + broker and SimDeck, exposes both
 # through Cloudflare quick tunnels, and registers the URLs with sdk.run so the
 # /sandbox page can go live for one visitor. Ends after keepalive_seconds.
@@ -23,7 +23,7 @@ permissions: {}
 
 jobs:
   session:
-    runs-on: macos-26
+    runs-on: offstage-macos
     timeout-minutes: 45
     env:
       SESSION_ID: ${{ inputs.session_id }}
@@ -52,7 +52,8 @@ jobs:
       - name: Install tools
         run: |
           set -euo pipefail
-          npm i -g simdeck@latest "$RUNTIME_SPEC"
+          npm i -g --prefix "$RUNNER_TEMP/npm-global" simdeck@latest "$RUNTIME_SPEC"
+          echo "$RUNNER_TEMP/npm-global/bin" >> "$GITHUB_PATH"
           arch="$(uname -m)"; case "$arch" in arm64) a=arm64;; *) a=amd64;; esac
           mkdir -p "$RUNNER_TEMP/cf"
           curl -fsSL "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-darwin-${a}.tgz" | tar -xz -C "$RUNNER_TEMP/cf"
